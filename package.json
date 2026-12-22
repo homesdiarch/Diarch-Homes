@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
+    "build": "node --input-type=module -e \"import {writeFile} from 'node:fs/promises'; for (const [name,size,type] of [['city-gate.webp',311946,'image/webp'],['city-plan.jpg',291468,'image/jpeg']]) { const r=await fetch('https://www.diarchhomes.com/'+name); const b=Buffer.from(await r.arrayBuffer()); if(!r.ok || b.length!==size || !r.headers.get('content-type')?.startsWith(type)) throw Error('Media recovery failed: '+name); await writeFile('public/'+name,b); }\" && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "build:client": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
