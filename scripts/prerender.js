@@ -67,11 +67,10 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   console.log('prerendered', file);
 }
 
-const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(ROUTES)
-  .map((r) => `  <url><loc>${SITE.url}${r === '/' ? '/' : r}</loc><lastmod>${today}</lastmod></url>`)
+  .map((r) => `  <url><loc>${SITE.url}${r === '/' ? '/' : r}</loc></url>`)
   .join('\n')}
 </urlset>
 `;
