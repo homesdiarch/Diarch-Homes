@@ -22,10 +22,17 @@ export default async function handler(req,res) {
       body:JSON.stringify({name:name.trim(),mobile:Number(mobile),project:'Vaidic Empire',
         visit_date:date,visit_time:slot,detail:'Vaidic Empire website | '+date+' | '+slot})
     });
-    const result = await response.json().catch(()=>null);
-    if(!response.ok || !result || result.error || result.success===false ||
-       /fail|error|invalid/i.test(String(result.status)+' '+String(result.message))) {
-      console.warn('Empire CRM rejected',response.status);
+    const raw = (await response.text()).trim();
+    let result;
+    try {result=JSON.parse(raw)} catch {}
+    const plainSuccess = /^(?:ok|success|lead (?:added|created)(?: successfully)?)[.!]?$/i.test(raw);
+    const success = plainSuccess || result?.success === true || result?.status === true ||
+      /^(success|ok|created|200|201)$/i.test(String(result?.status)) ||
+      /(?:successfully|lead created|lead added)/i.test(result?.message || '');
+    const summary = (s)=>String(s || '').replace(/[0-9]+|[\w-]{18,}|https?:\S+|\S+@\S+/g,'*').replace(/[^a-zA-Z *.:_-]/g,'').slice(0,95);
+    if(!response.ok || !success || result?.error || result?.success===false ||
+       /fail|error|invalid/i.test(String(result?.status)+' '+String(result?.message))) {
+      console.warn('Empire CRM rejected',response.status,response.headers.get('content-type'),raw.length,summary(result?.message || result?.error || (result?Object.keys(result).join(' '):raw)));
       return fail(502);
     }
     return res.status(200).json({ok:true});
